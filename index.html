@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="es"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDk5NTg5NjU4NTg1OTQwNTcxOSIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzEwMzE0Y2VlZDNjMGU2ODlfaW5kZXguaHRtbC04ODIifSwiZXhwIjoxNzk2ODQ4NDM5LCJpYXQiOjE3OTY4NDQ4MzksImFsZyI6IlJTMjU2In0.Ffkp5A_nyJz0RW6i4OOYPv-PL0Ty0RTMEEl8NgpEUarIgIiPaSdoCokDHJeRGV8_UhtMF5WsGYTmRLiiGVNxAEA6-OF7LNEXsXH2wvbk4JZ0fDMEdr_zPkzaemeiT6zChPrC_RVwAQtkXFEJ5aA0s2n6IcAXaB-uKiZcJohDPqTUhfV62fZZiw9GhVBYZ4tKNl9yWHMJxdyEFaizMpw0tC_5pmywEmSNXnHJSaOLkawmryw78ixMyYfGyeikb8cGi7B-AaX5_73HI10L5g0LSEo6A4A8gt0Wr065bbrk_GTuuXZ-ARiO3K30INsweWaWC6am7TeKTTGmuAzQw-GcQQ","c_10314ceed3c0e689_index.html-882")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>¡Felicidades Sigales Nicolas! | Show de Slash</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel / Oswald (Rock Elegante), Great Vibes (Caligrafía fluida) e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&amp;family=Great+Vibes&amp;family=Inter:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+
+  <!-- Librería Canvas Confetti para los papelitos -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rockBlack: '#0B0B0D',
+            rockCard: '#141418',
+            rockRed: '#C8102E',
+            rockRedDark: '#8A091E',
+            rockGold: '#D4AF37',
+            rockGoldLight: '#F4DF9B',
+            rockWhite: '#F8F8F8'
+          },
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            cursive: ['Great Vibes', 'cursive'],
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Fondo editorial con serpentinas doradas, confeti y bokeh luminoso */
+    body {
+      background-color: #FBF1C8;
+      background-image:
+        radial-gradient(circle at 18% 14%, rgba(255, 250, 224, 0.92) 0%, transparent 32%),
+        radial-gradient(circle at 82% 18%, rgba(255, 245, 195, 0.85) 0%, transparent 36%),
+        radial-gradient(circle at 50% 48%, rgba(212, 162, 54, 0.42) 0%, transparent 55%),
+        radial-gradient(circle at 24% 82%, rgba(255, 248, 214, 0.88) 0%, transparent 38%),
+        radial-gradient(circle at 78% 86%, rgba(242, 198, 88, 0.55) 0%, transparent 42%),
+        linear-gradient(180deg, #F6CF5D 0%, #FBF0C4 28%, #D8A438 56%, #F5D678 82%, #FDF5D7 100%);
+      color: #0B0B0D;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Capa fija decorativa de serpentinas doradas, confeti y destellos bokeh */
+    .gold-ribbons-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      object-fit: cover;
+    }
+
+    main {
+      z-index: 10;
+    }
+
+    /* Degradado metálico dorado con alto contraste sobre blanco */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #8F6B13 0%, #D4AF37 32%, #AA7C11 65%, #DFB943 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-border-glow {
+      box-shadow: 0 12px 32px -8px rgba(11, 11, 13, 0.12), 0 4px 16px -4px rgba(212, 175, 55, 0.22);
+    }
+
+    /* Estructura realista del Ticket / Entrada VIP con profundidad y relieve */
+    .ticket-wrapper {
+      perspective: 1200px;
+    }
+
+    .ticket-card {
+      position: relative;
+      transition: transform 0.15s ease-out, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      background-color: #0B0B0D;
+      background-image:
+        linear-gradient(155deg, rgba(11, 11, 13, 0.72) 0%, rgba(28, 12, 16, 0.62) 48%, rgba(11, 11, 13, 0.88) 100%),
+        url('https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=80');
+      background-size: cover;
+      background-position: center 35%;
+      border: 2px solid #D4AF37;
+      box-shadow:
+        0 26px 50px -10px rgba(11, 11, 13, 0.45),
+        0 12px 24px -6px rgba(200, 16, 46, 0.28),
+        inset 0 1px 1px rgba(244, 223, 155, 0.55),
+        inset 0 -2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Marco interior metálico para dar relieve físico a la entrada */
+    .ticket-card::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 1.15rem;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    /* Efecto reflejo holográfico dorado al mover el dedo/mouse */
+    .ticket-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: radial-gradient(
+        circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(244, 223, 155, 0.28) 0%,
+        rgba(200, 16, 46, 0.10) 35%,
+        transparent 70%
+      );
+      opacity: 0.9;
+      transition: opacity 0.3s ease;
+      z-index: 20;
+    }
+
+    /* Muescas circulares laterales del mismo tono del fondo para efecto troquelado real */
+    .ticket-notch-left,
+    .ticket-notch-right {
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      background-color: #F7F7F8;
+      border-radius: 9999px;
+      top: 66%;
+      transform: translateY(-50%);
+      z-index: 15;
+      border: 2px solid #D4AF37;
+      box-shadow: inset 0 2px 4px rgba(11, 11, 13, 0.22);
+    }
+
+    .ticket-notch-left {
+      left: -15px;
+      border-left-color: transparent;
+      border-bottom-color: transparent;
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    .ticket-notch-right {
+      right: -15px;
+      border-right-color: transparent;
+      border-top-color: transparent;
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    /* Línea punteada divisoria del talón */
+    .ticket-perforation {
+      border-top: 2px dashed rgba(212, 175, 55, 0.45);
+    }
+
+    /* Código de barras decorativo CSS puro */
+    .barcode {
+      height: 38px;
+      background: repeating-linear-gradient(
+        to right,
+        #F8F8F8 0px,
+        #F8F8F8 2px,
+        transparent 2px,
+        transparent 5px,
+        #F8F8F8 5px,
+        #F8F8F8 9px,
+        transparent 9px,
+        transparent 11px,
+        #D4AF37 11px,
+        #D4AF37 13px,
+        transparent 13px,
+        transparent 17px,
+        #F8F8F8 17px,
+        #F8F8F8 18px,
+        transparent 18px,
+        transparent 21px
+      );
+    }
+
+    /* Animación suave de entrada */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .delay-1 { animation-delay: 0.12s; opacity: 0; }
+    .delay-2 { animation-delay: 0.24s; opacity: 0; }
+    .delay-3 { animation-delay: 0.36s; opacity: 0; }
+    .delay-4 { animation-delay: 0.48s; opacity: 0; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-x-0{left:0px;right:0px}.bottom-5{bottom:1.25rem}.left-0{left:0px}.left-1\/2{left:50%}.top-0{top:0px}.z-40{z-index:40}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.my-5{margin-top:1.25rem;margin-bottom:1.25rem}.mb-2\.5{margin-bottom:0.625rem}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.mt-10{margin-top:2.5rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-7{margin-top:1.75rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-1\.5{height:0.375rem}.h-14{height:3.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-\[1\.5px\]{height:1.5px}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-1\.5{width:0.375rem}.w-14{width:3.5rem}.w-2\.5{width:0.625rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.max-w-md{max-width:28rem}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.overflow-hidden{overflow:hidden}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-sm{border-radius:0.125rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-rockBlack\/10{border-color:rgb(11 11 13 / 0.1)}.border-rockBlack\/15{border-color:rgb(11 11 13 / 0.15)}.border-rockGold{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.border-rockGold\/40{border-color:rgb(212 175 55 / 0.4)}.border-rockGold\/50{border-color:rgb(212 175 55 / 0.5)}.border-rockGold\/60{border-color:rgb(212 175 55 / 0.6)}.border-rockGold\/70{border-color:rgb(212 175 55 / 0.7)}.border-rockRed\/80{border-color:rgb(200 16 46 / 0.8)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.bg-\[\#1DB954\]{--tw-bg-opacity:1;background-color:rgb(29 185 84 / var(--tw-bg-opacity, 1))}.bg-rockBlack{--tw-bg-opacity:1;background-color:rgb(11 11 13 / var(--tw-bg-opacity, 1))}.bg-rockBlack\/5{background-color:rgb(11 11 13 / 0.05)}.bg-rockBlack\/70{background-color:rgb(11 11 13 / 0.7)}.bg-rockBlack\/90{background-color:rgb(11 11 13 / 0.9)}.bg-rockGold\/25{background-color:rgb(212 175 55 / 0.25)}.bg-rockRed{--tw-bg-opacity:1;background-color:rgb(200 16 46 / var(--tw-bg-opacity, 1))}.bg-rockRed\/10{background-color:rgb(200 16 46 / 0.1)}.bg-rockRed\/30{background-color:rgb(200 16 46 / 0.3)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-rockBlack{--tw-gradient-from:#0B0B0D var(--tw-gradient-from-position);--tw-gradient-to:rgb(11 11 13 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rockRed{--tw-gradient-from:#C8102E var(--tw-gradient-from-position);--tw-gradient-to:rgb(200 16 46 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-rockRedDark{--tw-gradient-from:#8A091E var(--tw-gradient-from-position);--tw-gradient-to:rgb(138 9 30 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-transparent{--tw-gradient-from:transparent var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 0 0 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-rockGold{--tw-gradient-to:rgb(212 175 55 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #D4AF37 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-rockRed{--tw-gradient-to:rgb(200 16 46 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #C8102E var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-rockGold{--tw-gradient-to:#D4AF37 var(--tw-gradient-to-position)}.to-rockRed{--tw-gradient-to:#C8102E var(--tw-gradient-to-position)}.to-rockRedDark{--tw-gradient-to:#8A091E var(--tw-gradient-to-position)}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pb-14{padding-bottom:3.5rem}.pb-5{padding-bottom:1.25rem}.pt-2{padding-top:0.5rem}.pt-4{padding-top:1rem}.pt-5{padding-top:1.25rem}.pt-9{padding-top:2.25rem}.text-center{text-align:center}.font-cursive{font-family:Great Vibes, cursive}.font-display{font-family:Cinzel, serif}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-sans{font-family:Inter, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[8px\]{font-size:8px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-\[0\.14em\]{letter-spacing:0.14em}.tracking-\[0\.18em\]{letter-spacing:0.18em}.tracking-\[0\.22em\]{letter-spacing:0.22em}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-normal{letter-spacing:0em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-rockBlack{--tw-text-opacity:1;color:rgb(11 11 13 / var(--tw-text-opacity, 1))}.text-rockBlack\/70{color:rgb(11 11 13 / 0.7)}.text-rockBlack\/75{color:rgb(11 11 13 / 0.75)}.text-rockBlack\/80{color:rgb(11 11 13 / 0.8)}.text-rockBlack\/90{color:rgb(11 11 13 / 0.9)}.text-rockGold{--tw-text-opacity:1;color:rgb(212 175 55 / var(--tw-text-opacity, 1))}.text-rockGoldLight{--tw-text-opacity:1;color:rgb(244 223 155 / var(--tw-text-opacity, 1))}.text-rockRed{--tw-text-opacity:1;color:rgb(200 16 46 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/55{color:rgb(255 255 255 / 0.55)}.text-white\/65{color:rgb(255 255 255 / 0.65)}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/85{color:rgb(255 255 255 / 0.85)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-95{opacity:0.95}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.drop-shadow-sm{--tw-drop-shadow:drop-shadow(0 1px 1px rgb(0 0 0 / 0.05));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-rockRed *::selection{--tw-bg-opacity:1;background-color:rgb(200 16 46 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-rockRed::selection{--tw-bg-opacity:1;background-color:rgb(200 16 46 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:bg-rockBlack\/10:hover{background-color:rgb(11 11 13 / 0.1)}.hover\:bg-rockRedDark:hover{--tw-bg-opacity:1;background-color:rgb(138 9 30 / var(--tw-bg-opacity, 1))}.hover\:text-rockBlack:hover{--tw-text-opacity:1;color:rgb(11 11 13 / var(--tw-text-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:max-w-lg{max-width:32rem}.sm\:gap-3{gap:0.75rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-12{padding-top:3rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xs{font-size:0.75rem;line-height:1rem}}</style></head>
+<body class="min-h-screen font-sans antialiased selection:bg-rockRed selection:text-white">
+  <!-- Fondo ilustrado de serpentinas doradas, confeti metálico y bokeh -->
+  <svg class="gold-ribbons-backdrop" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="bokehBright" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"></stop>
+        <stop offset="45%" stop-color="#FFF4BE" stop-opacity="0.55"></stop>
+        <stop offset="100%" stop-color="#E7BA48" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="bokehSoftGold" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFF7CE" stop-opacity="0.72"></stop>
+        <stop offset="65%" stop-color="#E2B23D" stop-opacity="0.22"></stop>
+        <stop offset="100%" stop-color="#C89322" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="ribbonGoldA" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFF4B8"></stop>
+        <stop offset="45%" stop-color="#DFAC2E"></stop>
+        <stop offset="100%" stop-color="#9A6B0A"></stop>
+      </linearGradient>
+      <linearGradient id="ribbonGoldB" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#B98716"></stop>
+        <stop offset="50%" stop-color="#FBE79C"></stop>
+        <stop offset="100%" stop-color="#C99622"></stop>
+      </linearGradient>
+    </defs>
+
+    <!-- Luces bokeh suaves y destellos luminosos -->
+    <circle cx="140" cy="150" r="95" fill="url(#bokehBright)"></circle>
+    <circle cx="380" cy="110" r="65" fill="url(#bokehSoftGold)"></circle>
+    <circle cx="640" cy="190" r="85" fill="url(#bokehBright)"></circle>
+    <circle cx="930" cy="140" r="110" fill="url(#bokehBright)"></circle>
+    <circle cx="1090" cy="310" r="75" fill="url(#bokehSoftGold)"></circle>
+    <circle cx="110" cy="460" r="85" fill="url(#bokehSoftGold)"></circle>
+    <circle cx="880" cy="540" r="105" fill="url(#bokehBright)"></circle>
+    <circle cx="240" cy="760" r="115" fill="url(#bokehBright)"></circle>
+    <circle cx="560" cy="840" r="90" fill="url(#bokehSoftGold)"></circle>
+    <circle cx="960" cy="940" r="130" fill="url(#bokehBright)"></circle>
+    <circle cx="420" cy="1060" r="100" fill="url(#bokehBright)"></circle>
+    <circle cx="760" cy="1090" r="70" fill="url(#bokehSoftGold)"></circle>
+
+    <!-- Serpentinas espiraladas doradas -->
+    <path d="M 195 25 C 155 75, 245 115, 195 165 C 145 215, 240 255, 190 305 C 145 350, 225 390, 185 435" fill="none" stroke="url(#ribbonGoldA)" stroke-width="14" stroke-linecap="round" opacity="0.85"></path>
+    <path d="M 595 15 C 645 65, 545 115, 605 170 C 660 220, 550 270, 610 325 C 655 365, 575 405, 600 445" fill="none" stroke="url(#ribbonGoldB)" stroke-width="15" stroke-linecap="round" opacity="0.88"></path>
+    <path d="M 1030 60 C 985 115, 1085 155, 1025 210 C 975 255, 1070 300, 1020 350" fill="none" stroke="url(#ribbonGoldA)" stroke-width="13" stroke-linecap="round" opacity="0.82"></path>
+    <path d="M 120 560 C 175 605, 85 655, 145 710 C 195 755, 105 805, 155 855" fill="none" stroke="url(#ribbonGoldB)" stroke-width="14" stroke-linecap="round" opacity="0.8"></path>
+    <path d="M 1045 620 C 995 670, 1095 720, 1035 775 C 985 820, 1075 870, 1025 920" fill="none" stroke="url(#ribbonGoldA)" stroke-width="14" stroke-linecap="round" opacity="0.84"></path>
+
+    <!-- Confeti metálico dorado disperso -->
+    <polygon points="85,120 115,105 125,132 95,145" fill="url(#ribbonGoldA)" opacity="0.9"></polygon>
+    <polygon points="295,70 322,82 308,108 282,94" fill="url(#ribbonGoldB)" opacity="0.85"></polygon>
+    <polygon points="465,165 492,152 502,175 475,188" fill="url(#ribbonGoldA)" opacity="0.9"></polygon>
+    <polygon points="755,85 785,98 770,122 742,108" fill="url(#ribbonGoldB)" opacity="0.85"></polygon>
+    <polygon points="885,235 915,220 922,245 894,258" fill="url(#ribbonGoldA)" opacity="0.9"></polygon>
+    <polygon points="65,330 92,318 102,342 74,354" fill="url(#ribbonGoldB)" opacity="0.85"></polygon>
+    <polygon points="335,280 358,295 342,318 320,302" fill="url(#ribbonGoldA)" opacity="0.85"></polygon>
+    <polygon points="815,375 842,362 850,384 824,396" fill="url(#ribbonGoldB)" opacity="0.85"></polygon>
+    <polygon points="1125,440 1152,428 1160,450 1134,462" fill="url(#ribbonGoldA)" opacity="0.85"></polygon>
+    <polygon points="265,525 292,512 300,535 274,548" fill="url(#ribbonGoldB)" opacity="0.8"></polygon>
+    <polygon points="935,510 960,525 945,546 922,530" fill="url(#ribbonGoldA)" opacity="0.85"></polygon>
+    <polygon points="75,925 102,912 110,934 84,946" fill="url(#ribbonGoldB)" opacity="0.85"></polygon>
+    <polygon points="345,985 372,972 380,994 354,1006" fill="url(#ribbonGoldA)" opacity="0.85"></polygon>
+    <polygon points="695,950 722,964 708,986 682,972" fill="url(#ribbonGoldB)" opacity="0.85"></polygon>
+    <polygon points="1115,995 1142,982 1150,1004 1124,1016" fill="url(#ribbonGoldA)" opacity="0.85"></polygon>
+
+    <!-- Pequeños destellos estrellados dorados -->
+    <path d="M 520 55 L 524 66 L 535 70 L 524 74 L 520 85 L 516 74 L 505 70 L 516 66 Z" fill="#FFFBE0" opacity="0.95"></path>
+    <path d="M 975 185 L 979 196 L 990 200 L 979 204 L 975 215 L 971 204 L 960 200 L 971 196 Z" fill="#FFFBE0" opacity="0.95"></path>
+    <path d="M 155 245 L 158 253 L 166 256 L 158 259 L 155 267 L 152 259 L 144 256 L 152 253 Z" fill="#FFFBE0" opacity="0.9"></path>
+    <path d="M 1065 695 L 1069 706 L 1080 710 L 1069 714 L 1065 725 L 1061 714 L 1050 710 L 1061 706 Z" fill="#FFFBE0" opacity="0.95"></path>
+    <path d="M 215 1045 L 219 1056 L 230 1060 L 219 1064 L 215 1075 L 211 1064 L 200 1060 L 211 1056 Z" fill="#FFFBE0" opacity="0.95"></path>
+  </svg>
+
+  <!-- Contenedor principal centrado mobile-first -->
+  <main class="relative max-w-md mx-auto px-4 pt-9 pb-14 sm:max-w-lg sm:pt-12">
+
+    <!-- Elementos decorativos minimalistas en el encabezado -->
+    <div class="pointer-events-none fixed top-0 inset-x-0 h-1.5 bg-gradient-to-r from-rockBlack via-rockRed to-rockGold z-40" aria-hidden="true"></div>
+
+    <!-- ================= 1. CABECERA DE FELICITACIÓN ================= -->
+    <header class="flex flex-col items-center text-center animate-fade-up">
+      <!-- Título principal más grande y centrado -->
+      <h1 class="font-display w-full text-center text-6xl sm:text-7xl font-black tracking-wider text-rockBlack drop-shadow-sm leading-tight">
+        FELICIDADES
+      </h1>
+
+      <!-- Nombre en caligrafía elegante y fluida -->
+      <p class="font-cursive text-4xl sm:text-5xl text-rockBlack mt-1 tracking-normal drop-shadow-sm">
+        Lic. Sigales Nicolas
+      </p>
+
+      <!-- Línea ornamental rojo y dorado -->
+      <div class="flex items-center justify-center gap-3 my-5">
+        <span class="h-[1.5px] w-14 bg-gradient-to-r from-transparent to-rockGold"></span>
+        <svg class="w-5 h-5 text-rockRed" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2L14.8 8.8L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.8L12 2Z"></path>
+        </svg>
+        <span class="h-[1.5px] w-14 bg-gradient-to-l from-transparent to-rockGold"></span>
+      </div>
+
+      <!-- Mensaje central sobre tarjeta blanca con acento rojo y dorado -->
+      <div class="bg-white border border-rockBlack/10 rounded-2xl p-5 shadow-lg relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-rockRed via-rockGold to-rockRed"></div>
+        <p class="text-base sm:text-lg text-rockBlack/90 font-medium leading-relaxed italic">
+          “No hay festejo sin musica y esta ocasion se merece un show a lo grande”
+        </p>
+
+        <!-- Botón interactivo para volver a tirar papelitos -->
+        <button id="btn-confetti" type="button" class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider bg-rockRed hover:bg-rockRedDark text-white border border-rockGold shadow-md active:scale-95 transition cursor-pointer">
+          <span>🎉</span> Lanzar papelitos de nuevo
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= 2. CUENTA REGRESIVA EN VIVO ================= -->
+    <section class="mt-7 animate-fade-up delay-1" aria-label="Cuenta regresiva para el show">
+      <div class="bg-white border border-rockGold/50 rounded-2xl p-4 sm:p-5 gold-border-glow">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs uppercase tracking-[0.18em] text-rockBlack font-bold flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-rockRed" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Cuenta regresiva al show
+          </span>
+          <span class="text-[11px] font-bold text-rockRed bg-rockRed/10 px-2.5 py-0.5 rounded-full">
+            7 Abril • 21:00 hs
+          </span>
+        </div>
+
+        <!-- Cajas de tiempo con contraste negro, dorado y rojo -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-3 text-center">
+          <div class="bg-rockBlack border border-rockGold/40 rounded-xl py-2.5 px-1 shadow-sm">
+            <span id="cd-days" class="block font-display text-2xl sm:text-3xl font-bold text-white">119</span>
+            <span class="text-[10px] uppercase tracking-widest text-rockGoldLight mt-0.5 block">Días</span>
+          </div>
+          <div class="bg-rockBlack border border-rockGold/40 rounded-xl py-2.5 px-1 shadow-sm">
+            <span id="cd-hours" class="block font-display text-2xl sm:text-3xl font-bold text-white">04</span>
+            <span class="text-[10px] uppercase tracking-widest text-rockGoldLight mt-0.5 block">Horas</span>
+          </div>
+          <div class="bg-rockBlack border border-rockGold/40 rounded-xl py-2.5 px-1 shadow-sm">
+            <span id="cd-minutes" class="block font-display text-2xl sm:text-3xl font-bold text-white">25</span>
+            <span class="text-[10px] uppercase tracking-widest text-rockGoldLight mt-0.5 block">Min</span>
+          </div>
+          <div class="bg-rockRed border border-rockGold rounded-xl py-2.5 px-1 shadow-sm">
+            <span id="cd-seconds" class="block font-display text-2xl sm:text-3xl font-bold text-white">49</span>
+            <span class="text-[10px] uppercase tracking-widest text-rockGoldLight mt-0.5 block">Seg</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. ENTRADA VIP / GOLDEN TICKET ================= -->
+    <section class="mt-7 animate-fade-up delay-2" aria-label="Entrada de regalo para el show de Slash">
+      <div class="flex items-center justify-between mb-2.5 px-1">
+        <span class="text-xs uppercase tracking-[0.2em] text-rockBlack/75 font-bold">Tu pase oficial</span>
+        <span class="text-[11px] font-semibold text-rockRed">Tocá o incliná el ticket ✨</span>
+      </div>
+
+      <div class="ticket-wrapper">
+        <article id="golden-ticket" class="ticket-card rounded-3xl overflow-hidden select-none text-white" style="--mouse-x: 50%; --mouse-y: 50%; transform: rotateX(0deg) rotateY(0deg);">
+          <!-- Brillo dinámico 3D -->
+          <div class="ticket-sheen"></div>
+
+          <!-- Muescas troqueladas laterales -->
+          <div class="ticket-notch-left"></div>
+          <div class="ticket-notch-right"></div>
+
+          <!-- Franja superior roja y dorada -->
+          <div class="bg-gradient-to-r from-rockRedDark via-rockRed to-rockRedDark px-5 py-2.5 flex items-center justify-between border-b border-rockGold/60">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-rockGoldLight" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L3 14h7v8l10-12h-7V2z"></path>
+              </svg>
+              <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-white">Golden Ticket • VIP Pass</span>
+            </div>
+            <span class="text-[11px] font-mono font-bold text-rockGoldLight">#SLASH-0704</span>
+          </div>
+
+          <!-- Cuerpo principal de la entrada -->
+          <div class="p-5 sm:p-6 relative">
+            <div class="flex justify-between items-start gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.25em] text-rockGold font-semibold">Presenta en vivo</p>
+                <h2 class="font-display text-3xl sm:text-4xl font-black tracking-wide text-white mt-0.5 leading-none">
+                  SLASH
+                </h2>
+                <p class="text-sm sm:text-base font-medium text-rockGoldLight mt-1 tracking-wide">
+                  Live at Movistar Arena
+                </p>
+              </div>
+
+              <!-- Sello redondo dorado -->
+              <div class="w-14 h-14 rounded-full border-2 border-rockGold bg-rockBlack flex flex-col items-center justify-center text-center shrink-0 shadow-inner">
+                <span class="text-[9px] uppercase tracking-widest text-rockGold font-bold leading-tight">100%</span>
+                <span class="text-[10px] font-display font-black text-rockRed leading-tight">ROCK</span>
+                <span class="text-[8px] uppercase tracking-wider text-white/85 leading-tight">GIFT</span>
+              </div>
+            </div>
+
+            <!-- Detalles del evento -->
+            <div class="mt-5 grid grid-cols-2 gap-3 text-xs bg-rockBlack/70 backdrop-blur-sm border border-white/20 rounded-xl p-3.5">
+              <div>
+                <span class="block text-[10px] uppercase tracking-widest text-white/65">Venue / Lugar</span>
+                <span class="font-semibold text-white mt-0.5 block">Movistar Arena</span>
+                <span class="text-white/80 text-[11px]">Buenos Aires, Argentina</span>
+              </div>
+              <div>
+                <span class="block text-[10px] uppercase tracking-widest text-white/65">Fecha y Hora</span>
+                <span id="ticket-date-label" class="font-semibold text-rockGoldLight mt-0.5 block">7 de Abril • 21:00 hs</span>
+                <span class="text-white/80 text-[11px]">Sector: Campo General</span>
+              </div>
+              <div class="col-span-2 pt-2 border-t border-white/15 flex items-center justify-between gap-2">
+                <div>
+                  <span class="block text-[10px] uppercase tracking-widest text-white/65">Titular del Pase</span>
+                  <span class="font-cursive text-2xl text-white leading-none mt-0.5 block">Sigales Nicolas</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-md bg-rockGold/25 border border-rockGold/70 text-rockGoldLight font-bold text-[10px] tracking-wider uppercase shrink-0">
+                  Campo General
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Talón inferior desprendible -->
+          <div class="ticket-perforation bg-rockBlack/90 backdrop-blur-sm px-5 sm:px-6 pt-4 pb-5">
+            <div class="text-center mb-3">
+              <span class="inline-block px-3.5 py-1 rounded-full bg-rockRed/30 border border-rockRed/80 text-[11px] sm:text-xs font-bold tracking-[0.14em] text-white uppercase shadow-sm">
+                VALE POR 1 ENTRADA • CAMPO GENERAL
+              </span>
+            </div>
+
+            <!-- Código de barras decorativo -->
+            <div class="barcode rounded-sm opacity-95"></div>
+            <div class="flex justify-between text-[10px] font-mono text-white/55 mt-1.5 tracking-widest">
+              <span>AR-MOV-SLASH</span>
+              <span>0704-2100-VIP</span>
+              <span>ADMIT ONE</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= 4. PLAYLIST DE SPOTIFY ================= -->
+    <section class="mt-8 animate-fade-up delay-3" aria-label="Reproductor de Spotify de Slash">
+      <div class="flex items-center gap-2 mb-3 px-1">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#1DB954]"></span>
+        <h3 class="text-xs uppercase tracking-[0.2em] text-rockBlack font-bold">
+          Previa oficial • Subí el volumen
+        </h3>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border-2 border-rockBlack/15 bg-rockBlack shadow-xl">
+        <iframe style="border-radius:12px" src="https://open.spotify.com/embed/artist/4Cqia9vrAbm7ANXbJGXsTE?utm_source=generator&amp;theme=0" width="100%" height="352" frameborder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Reproductor de Spotify - Slash"></iframe>
+      </div>
+    </section>
+
+    <!-- ================= 5. PIE DE PÁGINA DISCRETO ================= -->
+    <footer class="mt-10 pt-5 border-t border-rockBlack/10 text-center animate-fade-up delay-4">
+      <p class="text-xs sm:text-sm text-rockBlack/80 font-medium leading-relaxed">
+        Que felicidad verte cumplir este sueño. Sé todo lo que te esforzaste para llegar hasta acá y no puedo estar más feliz por vos. Te merecés todo lo lindo que te espera. Te amo muchísimo y siempre voy a estar orgullosa de vos. ❤️🎓
+      </p>
+
+      <!-- Botón discreto para copiar el HTML completo si el creador desea guardarlo o subirlo -->
+      <div class="mt-4">
+        <button id="btn-copy-html" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rockBlack/5 hover:bg-rockBlack/10 border border-rockBlack/15 text-[11px] text-rockBlack/70 hover:text-rockBlack transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span id="copy-label">Copiar código HTML para publicar</span>
+        </button>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- Toast / Notificación flotante (sin alert()) -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-rockBlack border border-rockGold text-xs font-medium text-white shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300">
+    Mensaje
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. LLUVIA DE PAPELITOS INMEDIATA AL ENTRAR A LA PÁGINA
+    // =========================================================================
+    let initialConfettiFired = false;
+
+    function safeGetBoundingClientRect(el) {
+      try {
+        if (!el || typeof el !== 'object') return null;
+        if (typeof el.getBoundingClientRect !== 'function') return null;
+        const rect = el.getBoundingClientRect();
+        if (!rect || typeof rect.left !== 'number' || typeof rect.top !== 'number') {
+          return null;
+        }
+        return rect;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function launchCelebrationConfetti() {
+      try {
+        if (typeof confetti !== 'function') return;
+
+        // Colores que resaltan sobre el fondo blanco: dorado, rojo, negro y plateado
+        const colors = ['#D4AF37', '#B8860B', '#C8102E', '#111115', '#A3A3A3'];
+
+        // Explosión central inmediata
+        confetti({
+          particleCount: 110,
+          spread: 85,
+          startVelocity: 45,
+          origin: { y: 0.45 },
+          colors: colors,
+          ticks: 280,
+          gravity: 0.95,
+          scalar: 1.08,
+          zIndex: 9999
+        });
+
+        // Dos cañones laterales casi al instante para llenar la pantalla
+        setTimeout(() => {
+          try {
+            if (typeof confetti !== 'function') return;
+            confetti({
+              particleCount: 65,
+              angle: 60,
+              spread: 70,
+              origin: { x: 0, y: 0.6 },
+              colors: colors,
+              zIndex: 9999
+            });
+            confetti({
+              particleCount: 65,
+              angle: 120,
+              spread: 70,
+              origin: { x: 1, y: 0.6 },
+              colors: colors,
+              zIndex: 9999
+            });
+          } catch (_err) {
+            // Ignorar si el sandbox restringe el canvas temporal del confeti
+          }
+        }, 150);
+      } catch (_err) {
+        // Ignorar errores del sandbox en canvas-confetti
+      }
+    }
+
+    function triggerInitialConfettiOnce() {
+      if (initialConfettiFired) return;
+      if (typeof confetti === 'function') {
+        initialConfettiFired = true;
+        launchCelebrationConfetti();
+      }
+    }
+
+    // Disparar apenas se interpreta el DOM y reforzar en load por si el script CDN tarda unos ms
+    try {
+      document.addEventListener('DOMContentLoaded', triggerInitialConfettiOnce);
+      window.addEventListener('load', triggerInitialConfettiOnce);
+      triggerInitialConfettiOnce();
+
+      // Disparar al tocar el botón "Lanzar papelitos de nuevo"
+      const btnConfetti = document.getElementById('btn-confetti');
+      if (btnConfetti && typeof btnConfetti.addEventListener === 'function') {
+        btnConfetti.addEventListener('click', () => {
+          launchCelebrationConfetti();
+        });
+      }
+    } catch (_err) {
+      // Continuar sin bloquear la página
+    }
+
+    // =========================================================================
+    // 2. CUENTA REGRESIVA EN VIVO AL 7 DE ABRIL A LAS 21:00 HS (ARGENTINA)
+    // =========================================================================
+    const SHOW_DATE = new Date('2027-04-07T21:00:00-03:00');
+
+    const elDays = document.getElementById('cd-days');
+    const elHours = document.getElementById('cd-hours');
+    const elMinutes = document.getElementById('cd-minutes');
+    const elSeconds = document.getElementById('cd-seconds');
+
+    function updateCountdown() {
+      try {
+        const now = new Date().getTime();
+        const distance = SHOW_DATE.getTime() - now;
+
+        if (!elDays || !elHours || !elMinutes || !elSeconds) return;
+
+        if (distance <= 0) {
+          elDays.textContent = '00';
+          elHours.textContent = '00';
+          elMinutes.textContent = '00';
+          elSeconds.textContent = '00';
+          return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        elDays.textContent = String(days).padStart(2, '0');
+        elHours.textContent = String(hours).padStart(2, '0');
+        elMinutes.textContent = String(minutes).padStart(2, '0');
+        elSeconds.textContent = String(seconds).padStart(2, '0');
+      } catch (_err) {
+        // Evitar fallos en el intervalo si el DOM se desmonta
+      }
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // =========================================================================
+    // 3. EFECTO 3D Y BRILLO DORADO INTERACTIVO EN EL GOLDEN TICKET
+    // =========================================================================
+    function initTicketInteraction() {
+      try {
+        const ticket = document.getElementById('golden-ticket');
+        if (!ticket || !ticket.style || typeof ticket.addEventListener !== 'function') return;
+        if (!safeGetBoundingClientRect(ticket)) return;
+
+        function handleTicketMove(clientX, clientY) {
+          try {
+            if (!ticket || !ticket.style) return;
+            const rect = safeGetBoundingClientRect(ticket);
+            if (!rect || rect.width <= 0 || rect.height <= 0) return;
+
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            const percentX = (x / rect.width) * 100;
+            const percentY = (y / rect.height) * 100;
+
+            // Actualizar posición del destello dorado
+            ticket.style.setProperty('--mouse-x', `${percentX}%`);
+            ticket.style.setProperty('--mouse-y', `${percentY}%`);
+
+            // Inclinación 3D sutil
+            const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 6;
+            const rotateX = -((y - rect.height / 2) / (rect.height / 2)) * 6;
+            ticket.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+          } catch (_err) {
+            // Ignorar errores al calcular geometría en el sandbox
+          }
+        }
+
+        function resetTicketTransform() {
+          try {
+            if (!ticket || !ticket.style) return;
+            ticket.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            ticket.style.setProperty('--mouse-x', '50%');
+            ticket.style.setProperty('--mouse-y', '50%');
+          } catch (_err) {
+            // Ignorar errores al restablecer estilos
+          }
+        }
+
+        // Eventos de Mouse (Desktop)
+        ticket.addEventListener('mousemove', (e) => {
+          if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+            handleTicketMove(e.clientX, e.clientY);
+          }
+        });
+        ticket.addEventListener('mouseleave', resetTicketTransform);
+
+        // Eventos Táctiles (Celular)
+        ticket.addEventListener('touchmove', (e) => {
+          if (e && e.touches && e.touches.length > 0) {
+            handleTicketMove(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        ticket.addEventListener('touchend', resetTicketTransform);
+      } catch (_err) {
+        // Continuar sin interrumpir la interacción general
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initTicketInteraction);
+    } else {
+      initTicketInteraction();
+    }
+
+    // =========================================================================
+    // 4. UTILIDAD PARA COPIAR EL CÓDIGO HTML Y MOSTRAR NOTIFICACIÓN
+    // =========================================================================
+    function showToast(message) {
+      const toast = document.getElementById('toast-msg');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    const btnCopyHtml = document.getElementById('btn-copy-html');
+    if (btnCopyHtml && typeof btnCopyHtml.addEventListener === 'function') {
+      btnCopyHtml.addEventListener('click', () => {
+        const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const tempTextArea = document.createElement('textarea');
+        tempTextArea.value = fullHTML;
+        tempTextArea.style.position = 'fixed';
+        tempTextArea.style.opacity = '0';
+        document.body.appendChild(tempTextArea);
+        tempTextArea.select();
+
+        try {
+          document.execCommand('copy');
+          showToast('¡Código HTML copiado al portapapeles!');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente.');
+        } finally {
+          document.body.removeChild(tempTextArea);
+        }
+      });
+    }
+  </script>
+
+</body></html>
